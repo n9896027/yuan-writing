@@ -1,0 +1,52 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL_ROOT = ROOT / "skills" / "yuan-writing"
+
+
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+prose_scan = load_module("prose_scan", SKILL_ROOT / "scripts" / "prose_scan.py")
+prose_diff = load_module("prose_diff", SKILL_ROOT / "scripts" / "prose_diff.py")
+check_repo = load_module("check_repo", ROOT / "scripts" / "check_repository.py")
+self_test = load_module("self_test", SKILL_ROOT / "evals" / "run_self_test.py")
+
+
+class TestYuanWriting(unittest.TestCase):
+    def test_repository_integrity(self) -> None:
+        self.assertEqual(check_repo.check_files_and_links(), [])
+        self.assertEqual(check_repo.check_version_consistency(), [])
+        self.assertEqual(check_repo.check_workflow_hardening_and_privacy(), [])
+        self.assertEqual(check_repo.check_html_xss_escaping(), [])
+
+    def test_benchmark_suite_26_cases(self) -> None:
+        self.assertEqual(self_test.check_structure_and_links(), [])
+        passed, total, failures = self_test.run_benchmark()
+        self.assertEqual(failures, [])
+        self.assertEqual(passed, total)
+        self.assertEqual(total, 26)
+
+    def test_inline_code_formatting_preserves_version_fidelity(self) -> None:
+        before = "本次 v2.5.0-dev.5 升级把 p95 延迟从 480ms 降到 160ms [12]。"
+        after = "本次 `v2.5.0-dev.5` 调整把 p95 延迟从 480ms 降到 160ms [12]。"
+        audit = prose_diff.audit_fidelity(before, after)
+        self.assertTrue(audit["passed"], audit["drifts"])
+
+    def test_secret_gate_blocks_without_echo(self) -> None:
+        tok = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6"
+        res = prose_scan.scan_text(f"token: {tok}")
+        self.assertEqual(res["status"], "blocked_secret")
+        report = prose_scan.format_human_report("draft.md", res, 10)
+        self.assertNotIn(tok, report)
+
+
+if __name__ == "__main__":
+    unittest.main()

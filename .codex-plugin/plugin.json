@@ -1,0 +1,7 @@
+{
+  "name": "yuan-writing",
+  "version": "1.0.0",
+  "description": "Truth-preserving Chinese/English de-AI editing and structural prose refinement skill.",
+  "license": "MIT",
+  "skills": "./skills"
+}

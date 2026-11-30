@@ -1,0 +1,11 @@
+{
+  "name": "yuan-writing",
+  "version": "1.0.0",
+  "description": "Truth-preserving Chinese/English de-AI editing, structural unslop, and deterministic fidelity verification skill.",
+  "author": {
+    "name": "Yuan"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/n9896027/yuan-writing",
+  "skills": "./skills"
+}

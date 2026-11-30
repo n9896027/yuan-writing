@@ -1,0 +1,15 @@
+{
+  "name": "yuan-writing",
+  "owner": {
+    "name": "Yuan"
+  },
+  "plugins": [
+    {
+      "name": "yuan-writing",
+      "source": "./",
+      "description": "中英双语去 AI 味、保真改稿与母语精修技能（附零依赖定量扫描与改后保真核验脚本）",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}

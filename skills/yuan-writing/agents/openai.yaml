@@ -1,0 +1,4 @@
+interface:
+  display_name: "Yuan-Writing · 去AI味与母语精修"
+  short_description: "中英双语去 AI 味、保真改稿、叙事与论证去模板化及声线校准"
+  default_prompt: "请按 $yuan-writing 去除这段文字的 AI 味，严格保留事实、数字、代码标识符与证据强度，直接交付成稿。"

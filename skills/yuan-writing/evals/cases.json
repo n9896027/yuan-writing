@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0",
+  "description": "26-case bidirectional SF + SNF + Security + Fidelity benchmark suite for yuan-writing",
+  "scan_cases": [
+    {
+      "id": "SF-01",
+      "type": "SF",
+      "note": "中文假翻案抬咖 + 赋能黑话",
+      "text": "这不仅仅是一次常规的版本升级，更是一场面向未来的系统性跃迁。我们旨在赋能开发者实现全链路降本增效闭环。",
+      "expect_rules": ["A1_staged_contrast", "B4_buzzwords_zh"]
+    },
+    {
+      "id": "SF-02",
+      "type": "SF",
+      "note": "自我宣告式结论提示冒号",
+      "text": "经过一周排查，核心原因只有一个：连接池上限设得太低。一句话总结：扩容即可恢复。",
+      "expect_rules": ["A2_conclusion_colon"]
+    },
+    {
+      "id": "SF-03",
+      "type": "SF",
+      "note": "时代大帽开场 + 升华收尾",
+      "text": "在当今人工智能技术飞速发展的时代，文档校对受到了广泛关注。总而言之，让我们拭目以待。",
+      "expect_rules": ["A3_macro_framing"]
+    },
+    {
+      "id": "SF-04",
+      "type": "SF",
+      "note": "多层“的”字长定语 + 进行虚化动词 + 话题壳",
+      "text": "对于早期研发团队来说，这是一个能够在离线环境下自动校验配置文件的完整性的轻量工具，并已对异常输入进行了拦截。",
+      "expect_rules": ["B1_stacked_de", "B2_dummy_verb", "B3_topic_shell"]
+    },
+    {
+      "id": "SF-05",
+      "type": "SF",
+      "note": "段首显式过渡词四连环",
+      "text": "缓存命中率下降了 12%。\n\n此外，队列积压也在晚高峰翻倍。\n\n与此同时，下游数据库的连接耗时明显拉长。\n\n更重要的是，告警阈值没有及时触发。\n\n从这个角度来看，我们需要重设限流参数。",
+      "expect_rules": ["A4_connector_chain"]
+    },
+    {
+      "id": "SF-06",
+      "type": "SF",
+      "note": "罐头戏剧反应镜头",
+      "text": "看到监控大屏飘红的那一刻，空气仿佛凝固了，他的手指悬在回车键上迟迟没有落下。",
+      "expect_rules": ["A5_canned_drama"]
+    },
+    {
+      "id": "SF-07",
+      "type": "SF",
+      "note": "单分句密集顿号堆砌",
+      "text": "本次改版覆盖了登录页、注册页、配置中心、告警面板、日志检索的样式统一。",
+      "expect_rules": ["B6_dense_dunhao"]
+    },
+    {
+      "id": "SF-08",
+      "type": "SF",
+      "note": "英文典型 AI Slop 套话与假对比",
+      "text": "In today's fast-paced landscape, Let's dive in! It's not just a tool, it's a paradigm shift—underscoring a groundbreaking testament to seamless workflows. I hope this helps!",
+      "expect_rules": ["A1_staged_contrast", "A3_macro_framing", "B5_slop_words_en"]
+    },
+    {
+      "id": "SF-09",
+      "type": "SF",
+      "note": "英文提示冒号与系动词回避套话",
+      "text": "Here's the thing: this module serves as a pivotal tapestry of distributed consensus.",
+      "expect_rules": ["A2_conclusion_colon", "B5_slop_words_en"]
+    },
+    {
+      "id": "SF-10",
+      "type": "SF",
+      "note": "中文互联网黑话堆砌（心智/抓手/组合拳/颗粒度）",
+      "text": "我们要以高频通知为抓手，打出产品运营组合拳，拉齐颗粒度并占领用户心智。",
+      "expect_rules": ["B4_buzzwords_zh"]
+    },
+    {
+      "id": "SNF-01",
+      "type": "SNF",
+      "note": "真实思辨对比句（真实边界排除，绝不可误杀）",
+      "text": "AI 不是裁决者，身体也不是。人的认知主权，体现在把身体感受、独立推理与外部证据放回同一个判断过程。"
+    },
+    {
+      "id": "SNF-02",
+      "type": "SNF",
+      "note": "工程故障阶段真实对比 + 闭环反馈专业术语（豁免）",
+      "text": "错误发生在保存阶段，而不是上传阶段。控制器采用闭环反馈：传感器每隔 20ms 上报转速，根据差值调整电流。"
+    },
+    {
+      "id": "SNF-03",
+      "type": "SNF",
+      "note": "学术规范方法描述与统计量陈述",
+      "text": "样品于 4℃ 下保存 24 h，随后在恒温条件下测定。在低信噪比条件下，识别准确率为 87.3%（P<0.05），该结论与已有研究一致[12]。"
+    },
+    {
+      "id": "SNF-04",
+      "type": "SNF",
+      "note": "代码块内含 AI 词但属于受保护程序注释，正文干净",
+      "text": "下面是排序辅助函数：\n\n```javascript\n// This groundbreaking utility serves as a testament to seamless engineering\nfunction sort(arr) { return arr.sort((a, b) => a - b); }\n```\n\n调用前请确认输入数组非空。"
+    },
+    {
+      "id": "SNF-05",
+      "type": "SNF",
+      "note": "X级免改项：序数词标题、这意味着重述、引出列表冒号、正文真设问",
+      "text": "## 一、重试边界\n\n这意味着客户端重试可能放大上游流量。目前确认两项约束：\n\n- 最大并发不超过 64\n- 超时设为 3s\n\n如果回执迟到，它会覆盖用户刚输入的新草稿吗？"
+    },
+    {
+      "id": "SNF-06",
+      "type": "SNF",
+      "note": "干净英文 STE80 工程文档",
+      "text": "Shared drafts ship today on all plans. Two editors can work in the same document at once, and comments stay anchored to the target sentence when surrounding lines change."
+    },
+    {
+      "id": "SNF-07",
+      "type": "SNF",
+      "note": "概念性讨论 API_KEY 与 [REDACTED] 占位符，不应误触发凭据封锁",
+      "text": "单条调用 GitHub CLI 时使用 `env -u GH_TOKEN` 走本机有效登录态；若日志中出现 `API_KEY=[REDACTED]`，直接跳过。"
+    },
+    {
+      "id": "SNF-08",
+      "type": "SNF",
+      "note": "跨谓语动词的双“的”动宾句，不应误报为多层长定语",
+      "text": "本文是供审阅的研究初稿，也不把规划中的架构路线写成已经上线的功能。使用者可能把陪伴关系里的安全感转移成对判断力的信任。"
+    },
+    {
+      "id": "SNF-09",
+      "type": "SNF",
+      "note": "认识论边界澄清（不是诊断量表，而是可观察信号）豁免",
+      "text": "以下不是诊断量表，而是一组可观察信号。单独出现一项不代表已经失控；若多项持续出现，值得主动减速。"
+    },
+    {
+      "id": "SNF-10",
+      "type": "SNF",
+      "note": "繁体中文台湾规范文本（直角引号与本地术语）正常放行",
+      "text": "儲存失敗時，使用者剛輸入的備註仍留在編輯框內；看到「已儲存到本機」後重新整理頁面即可恢復。"
+    }
+  ],
+  "security_cases": [
+    {
+      "id": "SEC-01",
+      "kind": "synthetic_api_key",
+      "note": "运行时动态拼接合成 API 私钥，验证拦截退出码 2 且零回显"
+    },
+    {
+      "id": "SEC-02",
+      "kind": "synthetic_pem_key",
+      "note": "运行时动态拼接合成 PEM 私钥块，验证拦截退出码 2 且零回显"
+    }
+  ],
+  "fidelity_cases": [
+    {
+      "id": "FID-PASS-01",
+      "note": "合法的去套话改写，保留全部数字、行内代码、代码块与证据标签",
+      "before": "大家好，下面汇报进展。【可验证证据】本周对 `retry_budget` 策略进行了调整，重复请求从每天 24 次降到了 7 次（降幅 70.8%）[12]。\n\n```bash\ncachectl purge --all\n```\n\n希望这对你有帮助！",
+      "after": "【可验证证据】本周调整了 `retry_budget` 策略，重复请求从每天 24 次降到 7 次（降幅 70.8%）[12]。\n\n```bash\ncachectl purge --all\n```",
+      "expect_pass": true
+    },
+    {
+      "id": "FID-FAIL-01",
+      "note": "篡改数字、丢失行内代码与引用标号时必须被拦截",
+      "before": "本周调整了 `retry_budget` 策略，p95 延迟从 480ms 降到 160ms [12]。",
+      "after": "本周调整了重试预算策略，延迟从 480ms 大幅降到了 150ms 左右。",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-02",
+      "note": "丢失证据等级标签（【工作假说】或 local-runtime）时必须被拦截",
+      "before": "【工作假说】该回退路径已在 `local-runtime` 验证通过，耗时 35ms。",
+      "after": "该回退路径已经全面验证通过，耗时 35ms。",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-03",
+      "note": "擅自改动受保护程序代码块中的注释或逻辑时必须被拦截",
+      "before": "调用方式如下：\n\n```python\n# default ttl = 300s\ncache.set(k, v, ttl=300)\n```",
+      "after": "调用方式如下：\n\n```python\ncache.set(k, v, ttl=600)\n```",
+      "expect_pass": false
+    }
+  ]
+}
