@@ -13,7 +13,7 @@
    - 动词：`delve`, `leverage`（可用 `use` 时）, `harness`, `foster`, `spearhead`, `underscore`, `unleash`, `unlock`, `elevate`, `streamline`, `navigate`
    - 名词/形容词：`tapestry`, `testament`, `beacon`, `realm`, `paradigm shift`, `pivotal`, `crucial`, `vital`, `groundbreaking`, `seamless`, `robust`（无容错定义时）, `comprehensive`, `meticulous`
    - 系动词回避：把矫揉造作的 `serves as` / `stands as` / `boasts` / `features` 还原为 `is` / `has`。
-5. **Mechanical Triads & Em-Dash Chains**：打破无意义的 `adjective, adjective, and adjective` 三连修饰；英文正文每段最多允许 1 处承担插入解释的 em-dash，禁止一句双破折号连环嵌套。
+5. **Mechanical Triads & Em-Dash Chains**。三个形容词并列（`adjective, adjective, and adjective`）时，删去意思重复的修饰词。英文正文每段最多用 1 处 em dash 补充说明，禁止在同一句中嵌套使用两处破折号。
 
 ---
 

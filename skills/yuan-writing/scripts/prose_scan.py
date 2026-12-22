@@ -387,7 +387,7 @@ def format_human_report(path_label: str, res: dict[str, Any], max_hits: int) -> 
         f"自然度: {res['score_display']}（仅供编辑参考）",
         f"规模: 汉字 {st['cjk_chars']} | 英文词 {st['en_words']} | 正文段落 {st['paragraphs']}",
         f"命中: A级(结构病灶) {st['tier_a_hits']} 处 | B级(句法/包装) {st['tier_b_hits']} 处 | 综合密度 {st['density_per_1k']}/千字",
-        f"指纹(F级): 破折号 {fp['dash_count']} 处 ({fp['dash_per_1k']}/千字, {fp['dash_advisory']}) | 同构三连句 {fp['isomorphic_triads']} 组 | 段首承接最长连环 {fp['max_para_connector_chain']} 段 | 中文直引号混用 {fp['zh_straight_quotes']} 处",
+        f"指纹(F级): 破折号 {fp['dash_count']} 处 ({fp['dash_per_1k']}/千字, {fp['dash_advisory']}) | 连续三句结构雷同 {fp['isomorphic_triads']} 组 | 段首承接最长连环 {fp['max_para_connector_chain']} 段 | 中文直引号混用 {fp['zh_straight_quotes']} 处",
         f"免改区(X级，正常保留): 序数小标题 {ex['numbered_headings']} | 正文设问 {ex['questions_in_prose']} | 重述标记 {ex['rephrase_markers']}",
     ]
     if not res["hits"]:
