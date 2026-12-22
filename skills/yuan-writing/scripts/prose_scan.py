@@ -50,7 +50,7 @@ def extract_prose_lines(raw_text: str) -> list[tuple[int, str]]:
 PATTERNS_A: list[tuple[str, str, re.Pattern[str], str]] = [
     (
         "A1_staged_contrast",
-        "翻案/伪二元对立壳（核对是否排除真实误解，纯抬咖则直述）",
+        "夸张的对比（请核对是否在澄清真实误解）",
         re.compile(
             r"(?:这|它)?(?:不仅仅|不只|不仅)是[^，。！？\n]{1,28}[，,]\s*(?:更|而且?)是|"
             r"(?:真正[^，。！？\n]{0,10}的)?不是[^，。！？\n]{1,24}[，,]\s*而是|"

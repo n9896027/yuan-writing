@@ -4,7 +4,7 @@
 
 ---
 
-## 一、英文五大最强 AI 破绽（见则必清）
+## 一、五类常见英文套话（先核对语境）
 
 1. **Staged Contrasts (`Not X, but Y` / `It's not just about X—it's about Y`)**：除非真在纠正明确的事实误解，否则删除铺垫，直接陈述主张。
 2. **Throat-Clearing & Chatbot Wrappers**：删除 `Here's the thing:`、`Let's dive in`、`At its core`、`In today's fast-paced landscape`、`Great question!`、`I hope this helps!`、`Let that sink in.`。
@@ -21,7 +21,7 @@
 
 写英文 README、架构文档、API 说明、Runbook 与提交信息时，借鉴 ASD-STE100 的 80% 实用子集（STE80）：
 
-- **一词一义、主动优先**：操作步骤使用祈使句（`Run the check before deploying.`），故障与行为描述指明真实施事组件（`The worker drops expired tokens` 优于 `Expired tokens are dropped`；仅在施事者未知或无关紧要的方法论段落保留被动）。
+- **一词一义、主动优先**：操作步骤使用祈使句（`Run the check before deploying.`），故障与行为描述指明真实施事组件（`The server drops expired tokens` 优于 `Expired tokens are dropped`；仅在施事者未知或无关紧要的方法论段落保留被动）。
 - **句长克制但不断裂**：程序性操作句控制在 20 词以内，解释性语句控制在 28 词以内，删除 `in order to`（改 `to`）、`due to the fact that`（改 `because`）、`utilize`（改 `use`）。
 - **禁止装饰性粗体列表**：若每条 bullet 都是 `**Bold Label:** Restating the bold label in a full sentence`，去掉重复句子或还原为连贯段落。
 - **英文引号一致性**：英文技术 Markdown 默认使用直引号 `"` 与 `'`，不混入中文全角标点。
@@ -40,6 +40,6 @@
 | `Most signals change with the model and genre.` | 大多数信号随着模型和体裁的变化而变化。 | 多数信号随模型和文体而变。 |
 | 名词复数与冠词 `a / one of the` | 这是一个……之一 / 们（如“设备们”） | 省略冗余的“一个”；非人称名词绝不加“们” |
 
-### 双语同步铁律
-- 双语版本无需逐句字面对齐，但**事实、数据、版本号、命令参数、限制条件与证据级别（如 `static` / `mock` / `local-runtime`、预印本状态）必须 100% 等价**。
+### 双语核对
+- 双语版本可采用各自自然的表达，但**事实、数据、版本号、命令参数、限制条件与证据级别（如 `static` / `mock` / `local-runtime`、预印本状态）必须 100% 等价**。
 - 不得在英文版写谨慎限定（`may reduce latency under contention`），中文版却译成绝对承诺（`大幅降低延迟`）。

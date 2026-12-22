@@ -26,6 +26,7 @@ REQUIRED_FILES = [
     "references/en-bilingual.md",
     "references/registers-and-yuan-voice.md",
     "references/revision-protocol.md",
+    "references/verification.md",
     "scripts/prose_scan.py",
     "scripts/prose_regions.py",
     "scripts/fidelity.py",

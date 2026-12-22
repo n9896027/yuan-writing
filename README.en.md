@@ -4,28 +4,28 @@
 
 A bilingual (Chinese / English) de-AI editing and structural prose refinement skill for Claude Code, Codex, Cursor, Antigravity, and compatible Agent Skills hosts.
 
-Most humanizer prompts rely on word blacklists. In practice, unconstrained rewrites often drop numbers, alter inline code identifiers, inflate tentative claims into certainties, or flatten legitimate analytical contrasts. `yuan-writing` pairs progressive Markdown rules with zero-dependency Python 3 scripts: scan structural tells before editing, enforce register and epistemic boundaries during rewriting, and run a deterministic fidelity gate afterward.
+Use the skill to edit a draft, flag passages without changing them (`audit`), review numbered revisions (`revise`), or return only the verified text (`embedded`). Keep technical terms, legitimate contrasts, regional conventions, and the original strength of evidence.
 
-## Capabilities and Non-Goals
+## Local checks
 
-### Implemented in v1.0.0
+Run both tools from the repository root with Python 3.9 or newer. They use the standard library and work offline.
 
-- **Six Hard Gates**: fail-closed secret blocking + prompt-injection isolation, strict fact/evidence-tier conservation, register & genuine-contrast protection, three-pass structural unslop (macro closure → paragraph transitions → syntax/lexicon), empirically falsified exemption whitelist, and minimal necessary edits.
-- **Bilingual & Script-Aware**: preserves Simplified (`“”`) and Traditional (`「」` + Taiwan terminology) conventions separately; combines English AI-slop cleanup with STE80 technical clarity rules and English-to-Chinese translationese restructuring.
-- **Four Adaptive Modes**:
-  - **Direct Rewrite (default)**: returns clean prose ready to publish, with no self-scoring or chat wrappers;
-  - **Audit Only (`audit`)**: flags passages with concrete explanations and suggested fixes without rewriting;
-  - **Reversible Revision (`revise`)**: locks protected terms first and tags each edit as `【等义】` (equivalent), `【推断】` (inferred), `【删空】` (cut filler), or `【存疑】` (needs source check) for item-by-item undo;
-  - **Embedded (`embedded`)**: silent prose-only output for multi-agent pipelines.
-- **Zero-Dependency Local Tooling (Python 3 stdlib only, offline)**:
-  - [`prose_scan.py`](skills/yuan-writing/scripts/prose_scan.py): blocks suspected secrets (exit code `2`), strips code blocks and tables, and reports A/B/F/X pattern densities with line numbers;
-  - [`prose_diff.py`](skills/yuan-writing/scripts/prose_diff.py): verifies zero accidental loss or invention of numbers, inline code, fenced blocks, citations, and evidence tags; exports Markdown `<del>/<ins>` or offline side-by-side HTML diffs.
+```bash
+python3 skills/yuan-writing/scripts/prose_scan.py source.md --json
+python3 skills/yuan-writing/scripts/prose_diff.py source.md revised.md --html review.html
+```
 
-### Non-Goals
+[The scanner](skills/yuan-writing/scripts/prose_scan.py) reports exact matches, line and column numbers, per-line counts, and editing suggestions. It skips Markdown code blocks, inline code, quoted lines, and link targets. Naturalness scores use one decimal place, such as `8.7 / 10`. Each structural hit costs 0.8 points and each wording or punctuation hit costs 0.5. For texts over 1,000 units, divide the penalty by the number of thousands of units. Count one unit per Chinese character or English word. A clean or empty sample scores `10.0 / 10`. The score is an editing aid and cannot establish authorship.
 
-- **Not an AI authorship detector**: pattern hits are editorial signals, never proof of who wrote a document.
-- **No detector-evasion guarantee**: built for human readers and factual accuracy, not adversarial detector bypass.
-- **No fabricated anecdotes**: when filler removal leaves a factual gap, the skill keeps the original generality or inserts a `〔需作者补充：…〕` placeholder.
+**Run [the verifier](skills/yuan-writing/scripts/prose_diff.py) before delivering every revision.** Compare the original snapshot with the complete draft. The verifier checks the order and frequency of numbers, dates, ranges, money, percentages, versions, code, common commands, flags, paths, URLs, citations, evidence labels, and negative or restrictive expressions. Facts inside quotes remain subject to verification. Use backticks for complex commands or identifiers. Check the scope of negation, factual attribution, and causality manually.
+
+Verification is strict by default. `--strict` remains compatible. Exit `0` allows delivery, `1` indicates unapproved changes or substantial shortening, and `2` stops processing on invalid input, suspected secrets, or file errors. Use `--json` for machine-readable differences or `--out review.md` for a Markdown comparison.
+
+Only use `--allowlist corrections.json` for corrections the author has approved. Each entry permits exactly one literal difference. Use `null` for the missing side of an insertion or deletion. Add one-based line or column fields from `differences` for ambiguous matches. Unused or repeated approvals stop verification.
+
+```json
+{"allow": [{"kind": "numbers", "before": "3%", "after": "4%", "reason": "Author verified the source table"}]}
+```
 
 ## Install
 
@@ -54,6 +54,7 @@ cp -R yuan-writing/skills/yuan-writing "${CODEX_HOME:-$HOME/.codex}/skills/"
 Requires Python 3.9+ (standard library only, no network access):
 
 ```bash
+python3 -W error -m unittest discover -s tests -v
 python3 -W error scripts/check_repository.py
 python3 -W error skills/yuan-writing/evals/run_self_test.py
 ```
