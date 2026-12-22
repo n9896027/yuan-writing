@@ -37,7 +37,10 @@ EXPECTED_TOP_FILES = [
 MD_LINK_RE = re.compile(r"\]\((?!https?://|mailto:|#)([^)#\s]+)(?:#[^)\s]*)?\)")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)", re.MULTILINE)
 PINNED_SHA_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
-PRIVATE_PATH_RE = re.compile(r"/(?:Users|home)/[\w.-]+|[A-Za-z]:[\\/]Users[\\/][\w.-]+|~/\.mirasim")
+PRIVATE_PATH_RE = re.compile(
+    r"/(?:Users|home)/[\w.-]+|[A-Za-z]:[\\/]Users[\\/][\w.-]+|"
+    r"~/\.(?!(?:agents|codex|claude)(?:/|\b))[\w.-]+"
+)
 LEGACY_SCORE_RE = re.compile(
     r"(?:五星|五分|百分|100分|5分|5星)制|[\u2605\u2606\u2b50]{2,}|"
     r"\b\d+(?:\.\d+)?\s*/\s*(?:5|100)(?![\d./%-])|"
@@ -103,8 +106,6 @@ def check_workflow_hardening_and_privacy() -> list[str]:
         if {".git", ".pytest_cache", "__pycache__"}.intersection(path.parts):
             continue
         if path.is_symlink() or path.name.startswith(".env") or not path.is_file():
-            continue
-        if path.resolve() == Path(__file__).resolve():
             continue
         try:
             content = path.read_text(encoding="utf-8")
