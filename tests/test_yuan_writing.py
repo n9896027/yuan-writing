@@ -1,6 +1,7 @@
 import importlib.util
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,12 +30,25 @@ class TestYuanWriting(unittest.TestCase):
         self.assertEqual(check_repo.check_workflow_hardening_and_privacy(), [])
         self.assertEqual(check_repo.check_html_xss_escaping(), [])
 
-    def test_benchmark_suite_26_cases(self) -> None:
+    def test_benchmark_suite_48_cases(self) -> None:
         self.assertEqual(self_test.check_structure_and_links(), [])
         passed, total, failures = self_test.run_benchmark()
         self.assertEqual(failures, [])
         self.assertEqual(passed, total)
-        self.assertEqual(total, 26)
+        self.assertEqual(total, 48)
+
+    def test_empty_benchmark_is_not_a_pass(self) -> None:
+        empty = '{"scan_cases":[],"security_cases":[],"fidelity_cases":[]}'
+        with patch.object(Path, "read_text", return_value=empty):
+            passed, total, failures = self_test.run_benchmark()
+            self.assertEqual((passed, total), (0, 0))
+            self.assertTrue(failures)
+
+    def test_format_guard(self) -> None:
+        for bad in ("4.5 / " + "5", "90/" + "100", "\u2605" * 3):
+            self.assertRegex(bad, check_repo.LEGACY_SCORE_RE)
+        self.assertNotRegex("8.7 / 10", check_repo.LEGACY_SCORE_RE)
+        self.assertRegex("/" + "Users" + "/sample/docs", check_repo.PRIVATE_PATH_RE)
 
     def test_inline_code_formatting_preserves_version_fidelity(self) -> None:
         before = "本次 v2.5.0-dev.5 升级把 p95 延迟从 480ms 降到 160ms [12]。"

@@ -27,6 +27,8 @@ REQUIRED_FILES = [
     "references/registers-and-yuan-voice.md",
     "references/revision-protocol.md",
     "scripts/prose_scan.py",
+    "scripts/prose_regions.py",
+    "scripts/fidelity.py",
     "scripts/prose_diff.py",
     "evals/cases.json",
 ]
@@ -55,6 +57,10 @@ def run_benchmark() -> tuple[int, int, list[str]]:
     total = 0
     failures: list[str] = []
 
+    cases = suite["scan_cases"] + suite["security_cases"] + suite["fidelity_cases"]
+    if len(cases) != 48 or len({c["id"] for c in cases}) != len(cases):
+        return 0, len(cases), ["Expected 48 distinct regression cases"]
+
     with tempfile.TemporaryDirectory() as tmp:
         tmpdir = Path(tmp)
 
@@ -72,6 +78,14 @@ def run_benchmark() -> tuple[int, int, list[str]]:
                 failures.append(f"{case['id']}: unexpected exit code {proc.returncode}")
                 continue
             res = json.loads(proc.stdout)
+            score = res.get("score")
+            if (not isinstance(score, float) or not 0 <= score <= 10 or score != round(score, 1)
+                    or res.get("score_display") != f"{score:.1f} / 10"
+                    or score != case.get("expect_score", score)
+                    or sum(row["total"] for row in res["line_stats"]) != len(res["hits"])
+                    or any(not h["suggestion"] or min(h["line"], h["column"]) < 1 for h in res["hits"])):
+                failures.append(f"{case['id']}: invalid score, location or suggestion")
+                continue
             found_rules = {h["rule"] for h in res["hits"]}
 
             if case["type"] == "SF":
@@ -81,7 +95,7 @@ def run_benchmark() -> tuple[int, int, list[str]]:
                 else:
                     passed += 1
             else:  # SNF
-                if found_rules:
+                if found_rules or score != 10.0:
                     failures.append(f"{case['id']} (SNF false positive!): triggered {sorted(found_rules)}")
                 else:
                     passed += 1
@@ -123,13 +137,17 @@ def run_benchmark() -> tuple[int, int, list[str]]:
             fb.write_text(fc["before"], encoding="utf-8")
             fa.write_text(fc["after"], encoding="utf-8")
             proc = subprocess.run(
-                [sys.executable, str(DIFF_SCRIPT), str(fb), str(fa), "--strict", "--json"],
+                [sys.executable, str(DIFF_SCRIPT), str(fb), str(fa), "--json"],
                 capture_output=True,
                 text=True,
             )
-            ok = proc.returncode == 0
-            if ok != fc["expect_pass"]:
-                failures.append(f"{fc['id']}: expected pass={fc['expect_pass']}, got pass={ok} ({proc.stdout.strip()})")
+            expected = fc["expect_pass"]
+            if proc.returncode != (0 if expected else 1):
+                failures.append(f"{fc['id']}: unexpected verifier exit {proc.returncode}")
+                continue
+            audit = json.loads(proc.stdout)
+            if audit["passed"] is not expected or bool(audit["drifts"]) == expected:
+                failures.append(f"{fc['id']}: inconsistent verification result")
             else:
                 passed += 1
 
@@ -145,7 +163,7 @@ def main() -> int:
     print(f"Benchmark Suite: {passed}/{total} cases passed")
 
     all_errors = struct_errors + bench_failures
-    if all_errors:
+    if all_errors or not total or passed != total:
         print("\nFailures:")
         for err in all_errors:
             print(f"  ❌ {err}")

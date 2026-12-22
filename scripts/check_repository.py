@@ -29,12 +29,20 @@ EXPECTED_TOP_FILES = [
     ".github/dependabot.yml",
     ".github/workflows/verify.yml",
     "skills/yuan-writing/SKILL.md",
+    "tests/test_yuan_writing.py",
+    "tests/test_scan.py",
+    "tests/test_fidelity.py",
 ]
 
 MD_LINK_RE = re.compile(r"\]\((?!https?://|mailto:|#)([^)#\s]+)(?:#[^)\s]*)?\)")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)", re.MULTILINE)
 PINNED_SHA_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
-PRIVATE_PATH_RE = re.compile(r"/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z0-9_.-]+|~/\.mirasim")
+PRIVATE_PATH_RE = re.compile(r"/(?:Users|home)/[\w.-]+|[A-Za-z]:[\\/]Users[\\/][\w.-]+|~/\.mirasim")
+LEGACY_SCORE_RE = re.compile(
+    r"(?:五星|五分|百分|100分|5分|5星)制|[\u2605\u2606\u2b50]{2,}|"
+    r"\b\d+(?:\.\d+)?\s*/\s*(?:5|100)(?![\d./%-])|"
+    r"(?i:\b(?:five|5)[- ]star (?:scale|score|rating)\b)"
+)
 
 
 def check_files_and_links() -> list[str]:
@@ -90,9 +98,11 @@ def check_workflow_hardening_and_privacy() -> list[str]:
         if not PINNED_SHA_RE.match(ref):
             errs.append(f"Unpinned GitHub Action reference in verify.yml: {ref}")
 
-    # Privacy check across all repository text files (skip .git and scripts/check_repository.py itself)
+    # Read only regular repository text, excluding local settings and generated caches.
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or not path.is_file():
+        if {".git", ".pytest_cache", "__pycache__"}.intersection(path.parts):
+            continue
+        if path.is_symlink() or path.name.startswith(".env") or not path.is_file():
             continue
         if path.resolve() == Path(__file__).resolve():
             continue
@@ -102,7 +112,9 @@ def check_workflow_hardening_and_privacy() -> list[str]:
             continue
         pm = PRIVATE_PATH_RE.search(content)
         if pm:
-            errs.append(f"Private machine path leaked in {path.relative_to(ROOT)}: {pm.group(0)}")
+            errs.append(f"Private machine path leaked in {path.relative_to(ROOT)}")
+        if LEGACY_SCORE_RE.search(content):
+            errs.append(f"Obsolete score format in {path.relative_to(ROOT)}")
     return errs
 
 
@@ -144,7 +156,7 @@ def main() -> int:
     print("=== Repository Check PASSED ===")
     print("  ✅ Top-level structure, relative Markdown links, and plugin manifests verified")
     print("  ✅ GitHub Actions least-privilege & 40-char SHA pinning verified")
-    print("  ✅ Zero local machine path leakage & HTML XSS escaping verified")
+    print("  ✅ Path privacy, score conventions and HTML escaping verified")
     return 0
 
 

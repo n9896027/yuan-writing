@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "26-case bidirectional SF + SNF + Security + Fidelity benchmark suite for yuan-writing",
+  "description": "48 offline scan, input safety and fidelity cases for yuan-writing",
   "scan_cases": [
     {
       "id": "SF-01",
@@ -131,6 +131,75 @@
       "type": "SNF",
       "note": "繁体中文台湾规范文本（直角引号与本地术语）正常放行",
       "text": "儲存失敗時，使用者剛輸入的備註仍留在編輯框內；看到「已儲存到本機」後重新整理頁面即可恢復。"
+    },
+    {
+      "id": "SF-11",
+      "type": "SF",
+      "text": "一句话总结：赋能。",
+      "expect_rules": ["A2_conclusion_colon", "B4_buzzwords_zh"],
+      "expect_score": 8.7
+    },
+    {
+      "id": "SF-12",
+      "type": "SF",
+      "text": "在这个瞬息万变的时代，值得注意的是，延迟是由阻塞所导致的。",
+      "expect_rules": ["A3_macro_framing", "B7_translationese"]
+    },
+    {
+      "id": "SF-13",
+      "type": "SF",
+      "text": "Moreover, A. Additionally, B. Furthermore, C.",
+      "expect_rules": ["A4_connector_chain"]
+    },
+    {
+      "id": "SF-14",
+      "type": "SF",
+      "text": "甲——乙——丙——丁。",
+      "expect_rules": ["B8_dash_cluster"],
+      "expect_score": 8.5
+    },
+    {
+      "id": "SF-15",
+      "type": "SF",
+      "text": "It’s worth noting that this game-changer will unlock the full potential of tools.",
+      "expect_rules": ["A3_macro_framing", "B5_slop_words_en"]
+    },
+    {
+      "id": "SF-16",
+      "type": "SF",
+      "text": "赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能赋能",
+      "expect_rules": ["B4_buzzwords_zh"],
+      "expect_score": 0
+    },
+    {
+      "id": "SNF-11",
+      "type": "SNF",
+      "text": "> 引用中的赋能——delve——seamless——\n\n实际耗时 12ms。"
+    },
+    {
+      "id": "SNF-12",
+      "type": "SNF",
+      "text": "``delve `x` 赋能——`` 已写入。"
+    },
+    {
+      "id": "SNF-13",
+      "type": "SNF",
+      "text": "~~~~\n~~~\ndelve——赋能——seamless——\n~~~~"
+    },
+    {
+      "id": "SNF-14",
+      "type": "SNF",
+      "text": "说明——见附录。闭环控制需要反馈。"
+    },
+    {
+      "id": "SNF-15",
+      "type": "SNF",
+      "text": "Read [guide](https://docs.example.org/delve). Follow the instructions."
+    },
+    {
+      "id": "SNF-16",
+      "type": "SNF",
+      "text": "首先，启动客户端。其次，输入账号。最后，按回车。"
     }
   ],
   "security_cases": [
@@ -172,6 +241,66 @@
       "note": "擅自改动受保护程序代码块中的注释或逻辑时必须被拦截",
       "before": "调用方式如下：\n\n```python\n# default ttl = 300s\ncache.set(k, v, ttl=300)\n```",
       "after": "调用方式如下：\n\n```python\ncache.set(k, v, ttl=600)\n```",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-10",
+      "before": "版本 v2.1.0 仅限本地。",
+      "after": "仅限本地使用版本 v2.1.0。",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-PASS-11",
+      "before": "本月销售额为 ￥1,230.50，增长 3.2%。",
+      "after": "本月销售额 ￥1,230.50，增长 3.2%。",
+      "expect_pass": true
+    },
+    {
+      "id": "FID-FAIL-12",
+      "before": "$1,000.00",
+      "after": "€1,000.00",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-13",
+      "before": "10–20%",
+      "after": "10–20",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-14",
+      "before": "2026-12-20",
+      "after": "2026-12-21",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-15",
+      "before": "运行 git status。",
+      "after": "运行 git push。",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-16",
+      "before": "打开 ./docs/a.md，保留 --offline。",
+      "after": "打开 ./docs/b.md，保留 --online。",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-17",
+      "before": "[文档](https://docs.example.org/a#one)",
+      "after": "[文档](https://docs.example.org/a#two)",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-18",
+      "before": "严禁写入。You must not publish.",
+      "after": "允许写入。You must publish.",
+      "expect_pass": false
+    },
+    {
+      "id": "FID-FAIL-19",
+      "before": "3% 和 3% [1]",
+      "after": "3% [1]",
       "expect_pass": false
     }
   ]

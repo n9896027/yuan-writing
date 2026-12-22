@@ -343,7 +343,7 @@ def scan_text(raw_text: str) -> dict[str, Any]:
     tier_b_count = sum(1 for h in hits if h["tier"] == "B")
 
     penalty = (8 * tier_a_count + 5 * tier_b_count) / max(1, effective_units / 1000)
-    score = max(0.0, 10 - round(penalty) / 10)
+    score = max(0, 100 - round(penalty)) / 10
     return {
         "status": "ok",
         "score": score,

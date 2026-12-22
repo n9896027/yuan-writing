@@ -27,6 +27,11 @@ class TestScan(unittest.TestCase):
         self.assertIn("8.7 / 10", format_human_report("draft", result, 0))
         self.assertEqual(result["line_stats"], [{"line": 1, "A": 1, "B": 1, "total": 2}])
 
+    def test_numeric_score_tenths(self):
+        for n in range(15):
+            result = scan_text("一句话总结：" * n + "赋能")
+            self.assertEqual(str(result["score"]) + " / 10", result["score_display"])
+
     def test_score_floor(self):
         self.assertEqual(scan_text("赋能" * 80)["score_display"], "0.0 / 10")
 
