@@ -50,7 +50,12 @@ PATH = (
     r"""[^\s`<>"'，。；：、！？（）【】\[\](),;]+|"""
     r"(?a:(?<![\w.-])[\w.-]+\.(?:py|js|ts|sh|go|rs|java|md|txt|json|ya?ml|toml|csv|xml|html|css|sql|conf|ini|log|pdf|png|zip)\b))"
 )
-FLAG = r"""(?<![a-zA-Z0-9_-])--?[A-Za-z][A-Za-z0-9_.-]*(?:=(?:"[^"\n]*"|'[^'\n]*'|[^\s`，。；：、！？（）,;)\]]+))?"""
+FLAG_VALUE = r"""(?:"[^"\n]*"|'[^'\n]*'|[^\s`，。；：、！？（）,;)\]]+)"""
+FLAG = (
+    r"(?<![a-zA-Z0-9_-])(?:"
+    rf"(?:--(?:mode|format|output|input|config|env|target|profile|port|path|host|url|region)|-[ofcp])[ \t]+(?!-){FLAG_VALUE}|"
+    rf"--?[A-Za-z][A-Za-z0-9_.-]*(?:={FLAG_VALUE})?)"
+)
 # Unquoted commands have no unambiguous endpoint. Keep their arguments up
 # to a prose boundary. Use backticks for arbitrary tools and shell syntax.
 TOOL = (
@@ -62,17 +67,17 @@ TOOL = (
 ARG = r"""(?:[A-Za-z0-9_./~$:=@+%?&#-]+(?<!\.)|"[^"\n]*"|'[^'\n]*')"""
 COMMAND = (
     rf"(?:{TOOL}|(?:(?i:(?<=run ))|(?<=执行)|(?<=运行)|(?m:^))"
-    r"(?a:(?!(?:use|see|with|pass|run|add|set|read|keep)\b)[a-z][\w.-]*(?=[ \t]+(?:[\w.-]+[ \t]+)?--[a-zA-Z])))"
+    r"(?a:(?!(?:use|see|with|pass|run|add|set|read|keep|never|not|only|no)\b)[a-z][\w.-]*(?=[ \t]+(?:[\w.-]+[ \t]+)?--[a-zA-Z])))"
     rf"[ \t]+{ARG}(?:[ \t]+(?!(?ai:and|then|before|after|when|to|for|in|on|if|or)\b){ARG})*"
 )
 IDENTIFIER = (
     r"(?a:\b[A-Za-z_][\w.]*\(\)|\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+\b|\b(?:[A-Za-z]\w*_\w+|[a-z]+[A-Z]\w*|[A-Za-z]+\d+\w*)\b)"
 )
 POLARITY = (
-    r"不(?=禁止|不|得不|限制|再)|不建议|不建議|不推荐|不推薦|严禁|嚴禁|禁止|不得|不允许|不允許|不应当?|不應當?|"
-    r"不可(?:以)?|不能|不要|无需|無需|不必|绝不|絕不|从不|從不|切勿|请勿|請勿|勿|拒绝|"
+    r"(?:并非|并不|不再|不|非|未)(?=严禁|嚴禁|禁止|仅限|僅限|不得|不|限制)|不再|不得不|不建议|不建議|不推荐|不推薦|严禁|嚴禁|禁止|不得|不允许|不允許|不应当?|不應當?|"
+    r"不可(?!否认的是)(?:以)?|不能|不要|无需|無需|不必|绝不|絕不|从不|從不|切勿|请勿|請勿|勿|拒绝|"
     r"不支持|不需要|不包含|不适用|无权|未授权|不提供|不接受|不准|杜绝|避免|不会|不會|未能|尚未|暂未|未曾|未通过|未经|没有|沒有|并非|並非|不超过|不少于|"
-    r"不(?:得不|是(?=禁止|严禁|仅限)|删除|上传|启用|关闭|执行|使用|修改|公开|发布|可用|保存|运行|生效|开放)|"
+    r"不(?:是(?=禁止|严禁|仅限)|删除|上传|启用|关闭|执行|使用|修改|公开|发布|可用|保存|运行|生效|开放)|"
     r"仅限于?|仅当|仅支持|仅适用|只适用|僅限於?|只限于?|仅允许|仅在|只允许|只能|仅可|只可|仅供|仅|僅|"
     r"(?ai:\b(?:must\s+not|shall\s+not|should\s+not|may\s+not|do(?:es)?\s+not|"
     r"can\s+not|cannot|(?:must|should|would|could|do|does|did|is|are|was|were|wo|ca)n['’]t|"
@@ -89,8 +94,8 @@ RULES = {
     "evidence_tags": EVIDENCE,
     "numbers": rf"(?:{VERSION}(?![A-Za-z0-9])|{NUMBER})",
     "flags": FLAG,
-    "paths": PATH,
     "commands": COMMAND,
+    "paths": PATH,
     "identifiers": IDENTIFIER,
     "polarity": POLARITY,
 }
@@ -153,11 +158,14 @@ def differences(old: list[Anchor], new: list[Anchor]) -> list[dict[str, Any]]:
             "after_line": b.line if b else None, "after_column": b.column if b else None,
         })
 
-    keys_a = [a.key for a in old]
-    keys_b = [b.key for b in new]
-    if keys_a == keys_b:
+    # For like-for-like runs, pair occurrences by position. A longest-match
+    # alignment could otherwise move a correction to a later duplicate.
+    if len(old) == len(new) and all(a.kind == b.kind for a, b in zip(old, new)):
+        for a, b in zip(old, new):
+            if a.value != b.value:
+                add(a, b)
         return rows
-    matcher = difflib.SequenceMatcher(None, keys_a, keys_b, autojunk=False)
+    matcher = difflib.SequenceMatcher(None, [a.key for a in old], [b.key for b in new], autojunk=False)
     for op, i, stop_i, j, stop_j in matcher.get_opcodes():
         if op == "equal":
             continue

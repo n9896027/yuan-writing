@@ -106,7 +106,7 @@ class TestAnchors(unittest.TestCase):
         self.check_changes("numbers", [("> 原价 20 元。", "> 原价 25 元。")])
 
     def test_flags(self):
-        self.check_changes("flags", [("--dry-run", "--force"), ("--mode=local", "--mode=online"),
+        self.check_changes("flags", [("--mode fast", "--mode auto"), ("--dry-run", "--force"), ("--mode=local", "--mode=online"),
                                      ("-v", "-q"), ("运行。", "运行 --quiet。")])
 
     def test_commands(self):
@@ -148,9 +148,14 @@ class TestAnchors(unittest.TestCase):
         self.check_changes("evidence_tags", [("【工作假说】", "【项目事实】"), ("mock", "production"),
                                              ("", "local-runtime"), ("static", "staging")])
 
+    def test_marker_not_hidden_by_flag(self):
+        self.check_changes("polarity", [("never --force", "--force"), ("only --local", "--local")])
+
     def test_chinese_negation(self):
         self.check_changes("polarity", [("不建议修改", "建议修改"), ("严禁上传", "可以上传"),
                                         ("仅限内部", "对外开放"), ("禁止进入", "不禁止进入"),
+                                        ("严禁发布", "不严禁发布"), ("仅限内部", "并非仅限内部"),
+                                        ("不建议上传", "不建议不上传"),
                                         ("不得写入", "可以写入"), ("允許", "不允許")])
 
     def test_english_negation(self):
@@ -181,6 +186,12 @@ class TestAllowlist(unittest.TestCase):
         self.assertTrue(result["passed"])
         self.assertEqual(result["approved"], 1)
         self.assertEqual(result["differences"][0]["reason"], "修订表 2")
+
+    def test_match_repeated_values_at_correct_position(self):
+        result = audit_fidelity("3% 3% 3%", "3% 4% 3%", allow(approval(before_column=4)))
+        self.assertTrue(result["passed"])
+        row, = result["differences"]
+        self.assertEqual((row["before_column"], row["after_column"]), (4, 4))
 
     def test_approved_add_remove(self):
         for old, new in ((None, "3%"), ("3%", None)):
