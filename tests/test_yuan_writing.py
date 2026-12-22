@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
@@ -14,6 +15,7 @@ def load_module(name: str, path: Path):
     return mod
 
 
+sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 prose_scan = load_module("prose_scan", SKILL_ROOT / "scripts" / "prose_scan.py")
 prose_diff = load_module("prose_diff", SKILL_ROOT / "scripts" / "prose_diff.py")
 check_repo = load_module("check_repo", ROOT / "scripts" / "check_repository.py")
